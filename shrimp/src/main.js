@@ -294,6 +294,9 @@ renderer = new Renderer($('tank'), P);
 renderer.embed = setup.embed;
 // Each fighter's looks: a lab specimen if one was brought in, else seeded from the fighter seed.
 renderer.lookFor = (f) => { const c = setup.corners[f.idx]; return c.look || genomeFor(c.species, hash32('fighter-look', c.fseed)); };
+// Game addition (presentation only): the page framing this one may lend the tank a stage (the hub's open-air tank, an
+// experiment of 7 Dec 2026, apps/viewer/src/tankstage.ts). It only draws; without one, everything is as the tag has it.
+try { const stage = setup.embed && window.parent !== window ? window.parent.__sbStage : null; if (typeof stage === 'function') stage(renderer, { canvas: $('tank'), doc: document, P }); } catch (e) { console.warn('stage', e); }
 wire();
 if (setup.embed) document.body.classList.add('embed');
 if (setup.back && !setup.embed) {
