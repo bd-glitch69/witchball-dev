@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Witchball club hub</title>
+  <script>
+    // the app opening (the first page of this session): the logo stays a moment (src/splash.ts)
+    try { if (!sessionStorage.getItem("witchball-splash")) { sessionStorage.setItem("witchball-splash", "1"); document.documentElement.classList.add("launch"); } } catch { /* no storage: only a slow load shows it */ }
+  </script>
+  <script type="module" crossorigin src="./assets/hub-xqGAI4RD.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/storm-B48Aflgr.js">
+  <link rel="stylesheet" crossorigin href="./assets/hub-BmSdp221.css">
+  <link rel="stylesheet" crossorigin href="./assets/mood-FkrW43Eg.css">
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Witchball DEV" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));</script>
+  <script>(() => {
+    const P = "wbdev:", p = Storage.prototype, get = p.getItem, set = p.setItem, rm = p.removeItem;
+    const k = (s, key) => (s === window.localStorage ? P + key : key);
+    p.getItem = function (key) { return get.call(this, k(this, key)); };
+    p.setItem = function (key, v) { return set.call(this, k(this, key), v); };
+    p.removeItem = function (key) { return rm.call(this, k(this, key)); };
+    addEventListener("DOMContentLoaded", () => {
+      const b = document.createElement("div");
+      b.textContent = "DEV BUILD";
+      b.setAttribute("aria-hidden", "true");
+      b.style.cssText = "position:fixed;left:max(6px,env(safe-area-inset-left));bottom:max(6px,env(safe-area-inset-bottom));z-index:2147483647;pointer-events:none;font:700 10px/1 system-ui,sans-serif;letter-spacing:.04em;color:#fff;background:#b3141b;padding:4px 6px;border-radius:4px;opacity:.85";
+      document.body.appendChild(b);
+    });
+  })();</script>
+</head>
+<body>
+  <div id="splash" role="status"><div class="art"><img src="./splash/witchball.webp" alt="Witchball" fetchpriority="high" /><img class="glow" src="./splash/witchball.webp" alt="" aria-hidden="true" /><img class="mirror" src="./splash/witchball.webp" alt="" aria-hidden="true" /></div><svg width="0" height="0" aria-hidden="true"><filter id="ripple"><feTurbulence type="fractalNoise" baseFrequency=".006 .07" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="22" xChannelSelector="R" yChannelSelector="G" /></filter></svg><p>Loading…</p></div>
+  <header id="bar">
+    <div class="brand">Witchball</div>
+    <div id="where"></div>
+    <form id="world" class="tools">
+      <label><span>world</span> <input id="seed" size="10" aria-label="world seed" /></label>
+      <button type="submit">New world</button>
+    </form>
+    <!-- the lineup card within reach wherever the page is scrolled (hub.ts quickLineup): in the bar on a wide screen once the
+         club's own row of buttons is out of sight; on a phone a button at the foot of the screen, under the thumb -->
+    <button type="button" id="bar-lineup" class="primary quick-lineup" title="Your lineup card">Lineup card</button>
+    <div class="tools filetools">
+      <button type="button" id="save-file" hidden>Save</button>
+      <button type="button" id="load-file">Load</button>
+      <button type="button" id="main-menu" hidden>Main menu</button>
+    </div>
+  </header>
+  <button type="button" id="fab-lineup" class="primary quick-lineup" title="Your lineup card" aria-label="Lineup card">Lineup</button>
+  <main id="app"><p class="dim pad">Drawing the world…</p></main>
+  <dialog id="club" aria-labelledby="club-name"></dialog>
+</body>
+</html>
