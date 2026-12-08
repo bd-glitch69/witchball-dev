@@ -39,6 +39,15 @@
       document.body.appendChild(b);
     });
   })();</script>
+  <meta name="swm-release" content="Alpha 0.2 preview (dev)" />
+  <meta name="swm-build" content="39c2025ffbcc" />
+  <script>addEventListener("DOMContentLoaded", () => {
+    const text = "Witchball Alpha 0.2 preview (dev) · build 39c2025ffbcc";
+    const sp = document.getElementById("splash");
+    if (sp) { const v = document.createElement("span"); v.className = "ver"; v.textContent = text; v.style.cssText = "position:absolute;left:0;right:0;bottom:max(3vh,calc(env(safe-area-inset-bottom) + 6px));text-align:center;color:#5f5c56;font:11px/1.4 system-ui,sans-serif;letter-spacing:.06em"; sp.appendChild(v); }
+    const app = document.getElementById("app");
+    if (app && document.getElementById("bar")) { const f = document.createElement("footer"); f.className = "app-version"; f.textContent = text; f.style.cssText = "text-align:center;color:#6f6a60;font:12px/1.4 system-ui,sans-serif;padding:18px 12px calc(84px + env(safe-area-inset-bottom))"; app.after(f); }
+  });</script>
 </head>
 <body class="match">
   <div id="splash" role="status"><div class="art"><img src="./splash/witchball.webp" alt="Witchball" fetchpriority="high" /><img class="glow" src="./splash/witchball.webp" alt="" aria-hidden="true" /><img class="mirror" src="./splash/witchball.webp" alt="" aria-hidden="true" /></div><svg width="0" height="0" aria-hidden="true"><filter id="ripple"><feTurbulence type="fractalNoise" baseFrequency=".006 .07" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="22" xChannelSelector="R" yChannelSelector="G" /></filter></svg><p>Loading the match…</p></div>
