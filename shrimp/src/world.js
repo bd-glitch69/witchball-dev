@@ -6,7 +6,7 @@
 
 import { RNG, hash32 } from './rng.js';
 import { PARAMS } from './params.js';
-import { createMatch, step } from './sim.js';
+import { createMatch, step, mvRecord } from './sim.js';
 import { generateFighter, ATTRS } from './fighters.js';
 import { clamp } from './util.js';
 
@@ -102,12 +102,28 @@ export function stageOf(f, week) {
 }
 
 // What a past bout needs to rebuild a fighter exactly: its record as it stood.
-export function snapOf(f) { return { w: f.rec.w, l: f.rec.l, d: f.rec.d, koLost: f.rec.koLost }; }
+// Stable v1 (a game addition): a fighter with its own numbers (f.gen: owned, trained or bred) keeps them as they stood too.
+export function snapOf(f) {
+  const s = { w: f.rec.w, l: f.rec.l, d: f.rec.d, koLost: f.rec.koLost };
+  if (f.gen) s.g = { attrs: { ...f.gen.attrs }, tend: { ...f.gen.tend }, cond: f.gen.cond ?? 1, hue: f.gen.hue };
+  return s;
+}
+
+// Stable v1: the fighter's own numbers (f.gen, as of the snap) in place of its seed's. Without f.gen, the seed's.
+function baseOf(f, snap) {
+  const base = generateFighter(f.species, f.fseed);
+  const g = snap && snap.g ? snap.g : f.gen;
+  if (!g) return base;
+  const attrs = { ...g.attrs }, c = g.cond ?? 1;
+  // condition (care, neglect): the wind, the legs and the punch go first
+  if (c !== 1) { attrs.stamina *= c; attrs.speed *= 0.5 + 0.5 * c; attrs.power *= 0.5 + 0.5 * c; }
+  return { ...base, attrs, tend: { ...g.tend }, hue: g.hue ?? base.hue };
+}
 
 // The fighter definition the simulation fights with, as of a given week
 // (snap: the record as it stood then; default: now).
 export function fighterDefAt(f, week, snap = snapOf(f)) {
-  const base = generateFighter(f.species, f.fseed);
+  const base = baseOf(f, snap);
   const m = primeFactor(f, week);
   const a = { ...base.attrs };
   a.speed *= m; a.agility *= m; a.stamina *= m;
@@ -140,7 +156,7 @@ const TEND_TAGS = {
 };
 
 export function personality(f) {
-  const d = generateFighter(f.species, f.fseed), sp = PARAMS.species[f.species];
+  const d = baseOf(f, null), sp = PARAMS.species[f.species];
   const tags = [];
   const rel = Object.keys(TEND_TAGS).map((k) => [d.tend[k] - sp.tend[k], k]).sort((x, y) => y[0] - x[0]);
   if (rel[0][0] > 0.06) tags.push(TEND_TAGS[rel[0][1]]);
@@ -211,7 +227,8 @@ function lifeEvents(W) {
       continue;
     }
     if (f.status !== 'active' || W.week < f.debut) continue;
-    if (age > f.peakEnd) {
+    // Stable v1: a fighter someone keeps retires when its owner says so, not on the Basin's dice
+    if (age > f.peakEnd && !f.kept) {
       const m = primeFactor(f, W.week);
       const last = f.bouts.slice(-3).map((b) => W.bouts[b]).filter(Boolean);
       const losing = last.length === 3 && last.every((b) => b.win !== (b.a === f.id ? 0 : 1));
@@ -265,7 +282,8 @@ function canMeet(W, a, b, freak) {
 // Make this week's card (without fighting it). Bouts: [{a, b, main, title, seed}].
 export function makeCard(W) {
   const r = new RNG(hash32('card', W.seed, W.week));
-  const pool = activeFighters(W).filter((f) => f.restUntil <= W.week);
+  // (stable v1: a kept fighter its owner hasn't entered stays off the card)
+  const pool = activeFighters(W).filter((f) => f.restUntil <= W.week && !f.hold);
   const used = new Set();
   const bouts = [];
   const n = Math.min(r.int(WORLD.cardSize[0], WORLD.cardSize[1]), Math.floor(pool.length / 2));
@@ -295,6 +313,19 @@ export function makeCard(W) {
     main = best;
   }
   if (main) { used.add(main.a.id); used.add(main.b.id); }
+  // (stable v1: a fighter a player keeps and has entered is booked: the nearest-rated opponent it can fairly meet,
+  // not another of the player's, longest-waiting first, up to the card's size. No dice, so a Basin with no such
+  // fighter draws exactly as before.)
+  const entered = pool.filter((f) => f.kept && !used.has(f.id));
+  if (entered.length) {
+    entered.sort((x, y) => x.restUntil - y.restUntil || x.id - y.id);
+    for (const a of entered) {
+      if (used.has(a.id) || bouts.length >= n - (main ? 1 : 0)) continue;
+      let b = null;
+      for (const o of ranked) if (!o.kept && !used.has(o.id) && canMeet(W, a, o, false) && (!b || Math.abs(o.elo - a.elo) < Math.abs(b.elo - a.elo))) b = o;
+      if (b) { used.add(a.id); used.add(b.id); bouts.push({ a: a.id, b: b.id, freak: false, booked: true }); }
+    }
+  }
   // The undercard: near neighbours in the rankings, with some shuffling.
   const order = ranked.filter((f) => !used.has(f.id)).map((f) => [f.elo + r.gauss() * 90, f]).sort((x, y) => y[0] - x[0]).map((x) => x[1]);
   for (let i = 0; i < order.length && bouts.length < n - (main ? 1 : 0); i++) {
@@ -324,7 +355,7 @@ export function fightBout(W, card, cb) {
   const A = byId(W, cb.a), B = byId(W, cb.b);
   const snap = [snapOf(A), snapOf(B)];
   const dA = fighterDefAt(A, W.week, snap[0]), dB = fighterDefAt(B, W.week, snap[1]);
-  const S = createMatch(dA, dB, cb.seed, PARAMS, { encouragement: 'off', ruleset: 'standard' });
+  const S = createMatch(dA, dB, cb.seed, PARAMS, { encouragement: 'off', ruleset: 'standard', ...(W.moves ? { moves: W.moves } : {}) });
   const n = { scraps: 0, suplex: 0, launch: 0, giant: 0, slams: [0, 0], kds: [0, 0], maxCombo: 0, low: [1, 1], lastThrow: null, wallhits: 0 };
   while (!S.over && S.tick < PARAMS.tick * 300) {
     step(S);
@@ -353,6 +384,7 @@ export function fightBout(W, card, cb) {
     n: { scraps: n.scraps, suplex: n.suplex, launch: n.launch, giant: n.giant, kds: n.kds, combo: n.maxCombo, low: n.low.map((x) => +x.toFixed(2)), walls: n.wallhits },
     elo: [A.elo, B.elo], mass: [+massAt(A, W.week).toFixed(2), +massAt(B, W.week).toFixed(2)], age: [+ageYears(A, W.week).toFixed(1), +ageYears(B, W.week).toFixed(1)],
   };
+  if (W.moves) bout.mv = mvRecord(S); // moves v1: the throws, the air and the ref's calls, for the Books and the bout sheet
   bout.line = boutLine(W, bout, n, A, B);
   W.bouts.push(bout);
   settle(W, bout, A, B);
@@ -371,6 +403,7 @@ function boutLine(W, b, n, A, B) {
       how = lt ? `threw ${L.name} out of the ring with a ${lt === 'throw' ? 'big throw' : lt} at ${T(b.t)}` : `put ${L.name} out of the ring at ${T(b.t)}`;
       break;
     }
+    case 'DQ': how = `won when ${L.name} was disqualified at ${T(b.t)}`; break;
     default: how = `beat ${L.name} on the cards`;
   }
   const extra = [];
@@ -463,3 +496,35 @@ export function boutDefs(W, b) {
 export function cardDefs(W, cb) {
   return [fighterDefAt(byId(W, cb.a), W.week), fighterDefAt(byId(W, cb.b), W.week)];
 }
+
+// ------------------------------------------------------------ moves v1: what a fighter does most
+
+// The three things a fighter does most with the new moves, from three quiet bouts against stock opponents (the
+// fighter card's Moves line). Everybody jabs, so the jab is left out (the author, 10 Dec 2026).
+export const MOVE_LABEL = {
+  jab: 'Jab', haymaker: 'Haymaker', uppercut: 'Uppercut', snap: 'Snap', charge: 'Charge', pounce: 'Pounce', feint: 'Feint',
+  cutter: 'Cutter', sweep: 'Tail-Whip Sweep', swarm: 'Swarm', spike: 'Seabed Spike', poke: 'Eyestalk Poke', yank: 'Antenna Yank',
+  legpull: 'Leg Pull', latehit: 'Late Hit', throw: 'Throw', hammer: 'Hammer Throw', susan: 'Lazy Susan', chain: 'Suplex Chain',
+  suplex: 'Suplex', bowl: 'Bowling Ball', breach: 'Out of the Water', launch: 'Launch', slam: 'Slam', powerbomb: 'Powerbomb',
+  cannon: 'Cannonball', squeeze: 'Squeeze', catch: 'Claw-Catch', holdon: 'Holding On',
+};
+export function topMoves(def, level = 'asis') {
+  const n = {}, add = (k) => { n[k] = (n[k] || 0) + 1; };
+  ['shrimp', 'crayfish', 'lobster'].forEach((sp, j) => {
+    const T = createMatch(def, generateFighter(sp, 7001 + j), hash32('moves-line', j, def.seed), PARAMS, { encouragement: 'off', moves: level });
+    while (!T.over && T.t < 60) {
+      step(T);
+      for (const e of T.events) {
+        if (e.a !== 0) continue;
+        if (e.type === 'windup' && e.move !== 'grab' && e.move !== 'jab') add(e.move);
+        else if (e.type === 'throw') add(e.slam ? 'slam' : e.kind || 'throw');
+        else if (e.type === 'powerbombhit' || e.type === 'squeeze' || e.type === 'cannon') add(e.type === 'powerbombhit' ? 'powerbomb' : e.type);
+        else if (e.type === 'clawcatch' || e.type === 'catchmiss') add('catch');
+        else if (e.type === 'dirty' && e.kind === 'holdon') add('holdon');
+      }
+    }
+  });
+  return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => MOVE_LABEL[k] || k);
+}
+// Moves v1: a fighter's dirtiness (its own stream; "fights dirty" on the card above about 0.6).
+export { dirtiness } from './sim.js';

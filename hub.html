@@ -7,11 +7,17 @@
   <script>
     // the app opening (the first page of this session): the logo stays a moment (src/splash.ts)
     try { if (!sessionStorage.getItem("witchball-splash")) { sessionStorage.setItem("witchball-splash", "1"); document.documentElement.classList.add("launch"); } } catch { /* no storage: only a slow load shows it */ }
+    // back from the match screen (UX-026): the hub comes back without the logo over it (a later long load still shows it)
+    try { const r = document.referrer ? new URL(document.referrer) : null; if (r && r.origin === location.origin && /\/(index|review)\.html$/.test(r.pathname)) document.documentElement.classList.add("from-match"); } catch { /* no referrer: as before */ }
   </script>
-  <script type="module" crossorigin src="./assets/hub-Cc7uUDzw.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/storm-BN8MH2VP.js">
-  <link rel="stylesheet" crossorigin href="./assets/hub-XTKQ1BaU.css">
-  <link rel="stylesheet" crossorigin href="./assets/mood-FkrW43Eg.css">
+  <script type="module" crossorigin src="./assets/hub-oMC12v95.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/lifeplaces-dliZ1isS.js">
+  <link rel="modulepreload" crossorigin href="./assets/src-DtyB47gZ.js">
+  <link rel="modulepreload" crossorigin href="./assets/employment-BaGZwHDo.js">
+  <link rel="modulepreload" crossorigin href="./assets/storm-DfRyOYyT.js">
+  <link rel="modulepreload" crossorigin href="./assets/kinds-BHR5ZcTK.js">
+  <link rel="stylesheet" crossorigin href="./assets/storm-zvu63PXx.css">
+  <link rel="stylesheet" crossorigin href="./assets/hub-BfHlJcEJ.css">
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#000000" />
@@ -36,10 +42,10 @@
       document.body.appendChild(b);
     });
   })();</script>
-  <meta name="swm-release" content="Alpha 0.2 preview (dev)" />
-  <meta name="swm-build" content="3078d5f6c65b" />
+  <meta name="swm-release" content="Alpha 0.8.8 (dev)" />
+  <meta name="swm-build" content="f80e519bcfc6" />
   <script>addEventListener("DOMContentLoaded", () => {
-    const text = "Witchball Alpha 0.2 preview (dev) · build 3078d5f6c65b";
+    const text = "Witchball Alpha 0.8.8 (dev) · build f80e519bcfc6";
     const sp = document.getElementById("splash");
     if (sp) { const v = document.createElement("span"); v.className = "ver"; v.textContent = text; v.style.cssText = "position:absolute;left:0;right:0;bottom:max(3vh,calc(env(safe-area-inset-bottom) + 6px));text-align:center;color:#5f5c56;font:11px/1.4 system-ui,sans-serif;letter-spacing:.06em"; sp.appendChild(v); }
     const app = document.getElementById("app");
@@ -47,7 +53,7 @@
   });</script>
 </head>
 <body>
-  <div id="splash" role="status"><div class="art"><img src="./splash/witchball.webp" alt="Witchball" fetchpriority="high" /><img class="glow" src="./splash/witchball.webp" alt="" aria-hidden="true" /><img class="mirror" src="./splash/witchball.webp" alt="" aria-hidden="true" /></div><svg width="0" height="0" aria-hidden="true"><filter id="ripple"><feTurbulence type="fractalNoise" baseFrequency=".006 .07" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="22" xChannelSelector="R" yChannelSelector="G" /></filter></svg><p>Loading…</p></div>
+  <div id="splash" role="status"><img class="cowboy" src="./splash/cowboy.webp" alt="" aria-hidden="true" /><div class="art"><img src="./splash/witchball.webp" alt="Witchball" fetchpriority="high" /><img class="glow" src="./splash/witchball.webp" alt="" aria-hidden="true" /><img class="mirror" src="./splash/witchball.webp" alt="" aria-hidden="true" /></div><svg width="0" height="0" aria-hidden="true"><filter id="ripple"><feTurbulence type="fractalNoise" baseFrequency=".006 .07" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="22" xChannelSelector="R" yChannelSelector="G" /></filter></svg><p>Loading…</p></div>
   <header id="bar">
     <div class="brand">Witchball</div>
     <div id="where"></div>

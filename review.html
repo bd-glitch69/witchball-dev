@@ -2,18 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Witchball viewer: review</title>
-  <script type="module" crossorigin src="./assets/storm-BN8MH2VP.js"></script>
+  <!-- UX-007: the storm and the smoke main.ts adds, kept out of the page as on the match screen (without these the page grew a
+       scrollbar that clipped the side column on a phone on its side) -->
+  <script type="module" crossorigin src="./assets/lifeplaces-dliZ1isS.js"></script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-XKyaHtl9.js"></script>
+  <script type="module" crossorigin src="./assets/src-DtyB47gZ.js"></script>
+  <script type="module" crossorigin src="./assets/employment-BaGZwHDo.js"></script>
+  <script type="module" crossorigin src="./assets/storm-DfRyOYyT.js"></script>
   <script type="module" crossorigin src="./assets/CanvasPool-C8TL04p2.js"></script>
   <script type="module" crossorigin src="./assets/canvasUtils-30AujGy8.js"></script>
   <script type="module" crossorigin src="./assets/RenderTargetSystem-Dvyqi79B.js"></script>
   <script type="module" crossorigin src="./assets/getTextureBatchBindGroup-DAd8pHX4.js"></script>
   <script type="module" crossorigin src="./assets/getTexelRangeRects-j-NjzLRM.js"></script>
-  <script type="module" crossorigin src="./assets/skyband-BOY-7p9F.js"></script>
-  <script type="module" crossorigin src="./assets/main-CC1no5uw.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-CitM0jur.css">
+  <script type="module" crossorigin src="./assets/units-BeuB9wvU.js"></script>
+  <script type="module" crossorigin src="./assets/skyband-h9DflzWw.js"></script>
+  <script type="module" crossorigin src="./assets/main-CL0nXEVG.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/storm-zvu63PXx.css">
+  <link rel="stylesheet" crossorigin href="./assets/main-CvfUMAif.css">
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#000000" />
@@ -38,10 +45,10 @@
       document.body.appendChild(b);
     });
   })();</script>
-  <meta name="swm-release" content="Alpha 0.2 preview (dev)" />
-  <meta name="swm-build" content="3078d5f6c65b" />
+  <meta name="swm-release" content="Alpha 0.8.8 (dev)" />
+  <meta name="swm-build" content="f80e519bcfc6" />
   <script>addEventListener("DOMContentLoaded", () => {
-    const text = "Witchball Alpha 0.2 preview (dev) · build 3078d5f6c65b";
+    const text = "Witchball Alpha 0.8.8 (dev) · build f80e519bcfc6";
     const sp = document.getElementById("splash");
     if (sp) { const v = document.createElement("span"); v.className = "ver"; v.textContent = text; v.style.cssText = "position:absolute;left:0;right:0;bottom:max(3vh,calc(env(safe-area-inset-bottom) + 6px));text-align:center;color:#5f5c56;font:11px/1.4 system-ui,sans-serif;letter-spacing:.06em"; sp.appendChild(v); }
     const app = document.getElementById("app");

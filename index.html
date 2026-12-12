@@ -2,19 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Witchball viewer</title>
-  <script type="module" crossorigin src="./assets/storm-BN8MH2VP.js"></script>
+  <script type="module" crossorigin src="./assets/lifeplaces-dliZ1isS.js"></script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-XKyaHtl9.js"></script>
+  <script type="module" crossorigin src="./assets/src-DtyB47gZ.js"></script>
+  <script type="module" crossorigin src="./assets/employment-BaGZwHDo.js"></script>
+  <script type="module" crossorigin src="./assets/storm-DfRyOYyT.js"></script>
   <script type="module" crossorigin src="./assets/CanvasPool-C8TL04p2.js"></script>
   <script type="module" crossorigin src="./assets/canvasUtils-30AujGy8.js"></script>
   <script type="module" crossorigin src="./assets/RenderTargetSystem-Dvyqi79B.js"></script>
   <script type="module" crossorigin src="./assets/getTextureBatchBindGroup-DAd8pHX4.js"></script>
   <script type="module" crossorigin src="./assets/getTexelRangeRects-j-NjzLRM.js"></script>
-  <script type="module" crossorigin src="./assets/skyband-BOY-7p9F.js"></script>
-  <script type="module" crossorigin src="./assets/main-CC1no5uw.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-CitM0jur.css">
-  <link rel="stylesheet" crossorigin href="./assets/mood-FkrW43Eg.css">
+  <script type="module" crossorigin src="./assets/units-BeuB9wvU.js"></script>
+  <script type="module" crossorigin src="./assets/skyband-h9DflzWw.js"></script>
+  <script type="module" crossorigin src="./assets/main-CL0nXEVG.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/storm-zvu63PXx.css">
+  <link rel="stylesheet" crossorigin href="./assets/main-CvfUMAif.css">
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#000000" />
@@ -39,10 +43,10 @@
       document.body.appendChild(b);
     });
   })();</script>
-  <meta name="swm-release" content="Alpha 0.2 preview (dev)" />
-  <meta name="swm-build" content="3078d5f6c65b" />
+  <meta name="swm-release" content="Alpha 0.8.8 (dev)" />
+  <meta name="swm-build" content="f80e519bcfc6" />
   <script>addEventListener("DOMContentLoaded", () => {
-    const text = "Witchball Alpha 0.2 preview (dev) · build 3078d5f6c65b";
+    const text = "Witchball Alpha 0.8.8 (dev) · build f80e519bcfc6";
     const sp = document.getElementById("splash");
     if (sp) { const v = document.createElement("span"); v.className = "ver"; v.textContent = text; v.style.cssText = "position:absolute;left:0;right:0;bottom:max(3vh,calc(env(safe-area-inset-bottom) + 6px));text-align:center;color:#5f5c56;font:11px/1.4 system-ui,sans-serif;letter-spacing:.06em"; sp.appendChild(v); }
     const app = document.getElementById("app");
@@ -50,7 +54,7 @@
   });</script>
 </head>
 <body class="match">
-  <div id="splash" role="status"><div class="art"><img src="./splash/witchball.webp" alt="Witchball" fetchpriority="high" /><img class="glow" src="./splash/witchball.webp" alt="" aria-hidden="true" /><img class="mirror" src="./splash/witchball.webp" alt="" aria-hidden="true" /></div><svg width="0" height="0" aria-hidden="true"><filter id="ripple"><feTurbulence type="fractalNoise" baseFrequency=".006 .07" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="22" xChannelSelector="R" yChannelSelector="G" /></filter></svg><p>Loading the match…</p></div>
+  <div id="splash" role="status"><img class="cowboy" src="./splash/cowboy.webp" alt="" aria-hidden="true" /><div class="art"><img src="./splash/witchball.webp" alt="Witchball" fetchpriority="high" /><img class="glow" src="./splash/witchball.webp" alt="" aria-hidden="true" /><img class="mirror" src="./splash/witchball.webp" alt="" aria-hidden="true" /></div><svg width="0" height="0" aria-hidden="true"><filter id="ripple"><feTurbulence type="fractalNoise" baseFrequency=".006 .07" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="22" xChannelSelector="R" yChannelSelector="G" /></filter></svg><p>Loading the match…</p></div>
   <!-- the match screen of a career game: who, where, and which game of the series; the demo's park, seed and Load are on
        review.html -->
   <!-- as tall as the window with a phone browser's bars out (main.ts fitScreen) -->
@@ -135,11 +139,12 @@
         <label id="l-dots" class="view">dots <select id="labels"><option value="numbers">shirt numbers</option><option value="positions">positions</option></select></label>
         <label id="l-find" class="nav">find <select id="kinds"></select></label>
         <button id="findnext" class="nav">next ▸</button>
+        <span id="keyhint" class="view" aria-hidden="true">keys: space play · ← → plays · r again · p replay · s spells · l lineups · c controls</span>
         <label id="l-pitchmode" class="view" title="Pitch by pitch: the game waits before each pitch; Pitch (or space) plays it and everything that follows from it"><input type="checkbox" id="pitchmode" /> <span class="d">pitch by pitch</span><span class="p">Pitch by pitch: wait before each pitch</span></label>
       </div>
       </div>
       <details id="details">
-        <summary>Engine details</summary>
+        <summary>How the play went</summary>
         <div id="version"></div>
         <div id="explain"></div>
       </details>

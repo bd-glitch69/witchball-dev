@@ -1,0 +1,1 @@
+import"./lifeplaces-dliZ1isS.js";import{n as e}from"./lab-C6WWrolb.js";e();
